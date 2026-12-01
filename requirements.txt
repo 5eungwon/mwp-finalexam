@@ -1,0 +1,3 @@
+-r Service_System/requirements.txt
+-r Edge_System/requirements.txt
+coverage>=7,<8
