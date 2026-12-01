@@ -1,0 +1,9 @@
+{
+  "classes": ["cat", "dog"],
+  "roi": [0.0, 0.0, 1.0, 1.0],
+  "zone_id": "rest",
+  "confidence": 0.5,
+  "consecutive_frames": 3,
+  "absence_seconds": 3.0,
+  "student_tag": "5579"
+}
