@@ -1,0 +1,18 @@
+{
+  "checked_at": "2026-12-01",
+  "report_sha256": "4dc90ba61d844a2445e99f80a85c917ee79ce4f039734cadf8cd10385a2c5e7f",
+  "app": "Microsoft PowerPoint for Mac",
+  "open_without_repair_warning": true,
+  "normal_view_video_time_advanced": true,
+  "slideshow_space_trigger_played_actual_edge_frames": true,
+  "embedded_video_identical_to_demo": true,
+  "nonempty_slide_paragraphs_preserved_exactly": true,
+  "used_capture_bytes_preserved": true,
+  "condition_matrix_all_14_rows_visible": true,
+  "native_saved": true,
+  "reproduction_note": "Native PowerPoint save followed by spacing-only OOXML edits on slides 4 and 11, reopened and visually verified in PowerPoint without repair. Video slide, timing and media are byte-identical to the PowerPoint playback-verified native save.",
+  "final_layout_corrections_verified_in_powerpoint": [
+    "Requirement body above footer",
+    "Android caption below screenshot"
+  ]
+}

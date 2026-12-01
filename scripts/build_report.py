@@ -327,6 +327,11 @@ if demo.exists():
     for rid,typ in [('rIdPetLogVideo',NS['r']+'/video'),('rIdPetLogMedia','http://schemas.microsoft.com/office/2007/relationships/media')]:
         E.SubElement(rels,'{'+REL+'}Relationship',{'Id':rid,'Type':typ,'Target':'../media/petlog-demo.mp4'})
     parts[relpath]=E.tostring(rels,encoding='utf-8',xml_declaration=True);parts['ppt/media/petlog-demo.mp4']=demo.read_bytes()
+    # Native PowerPoint-generated timing: make the first presentation click
+    # start the actual embedded media rather than advancing to the next slide.
+    timing=E.parse(ROOT/'scripts/assets/video-click-timing.xml').getroot()
+    for target in timing.findall('.//p:spTgt',NS):target.set('spid',prop.get('id'))
+    slides[20].append(timing)
 
 cell(13,3,1,'Edge_System/detection.py:27 update()\nService_System/events/views.py:65 create()\nClient_System/app/src/main/java/kr/ac/petlog/MainActivity.java:125 load(), :165 detailScreen() (공통 조회)',10)
 cell(23,3,1,'Edge_System/outbox.py:29 enqueue(), :57 flush()\nService_System/events/models.py:24 Event.Meta\nService_System/events/views.py:65 create(), :84 replay()\nClient는 전송에 관여하지 않으며 공통 load()로 저장 결과 조회',10)
@@ -389,6 +394,12 @@ for i in range(1,23):
     if i==3:continue
     source_note(i,'출처: 제공 계획서 및 보고서 양식 v2.0. 구현 근거: 현재 저장소 소스와 docs/verification/.\n기존 코드 차이: docs/code-provenance.md. AI 수행 범위: docs/ai-usage.md.\n공식 모델: https://github.com/ultralytics/yolov5/tree/v7.0\n배포: https://help.pythonanywhere.com/pages/DeployExistingDjangoProject/\n학생 직접 관찰/검토 여부를 Codex 수행과 혼동하지 않음. 미확보 캡처를 로그 화면이나 합성 이미지로 대신하지 않음.')
 
+# Keep the supplied requirement text above the footer and the Android caption
+# below, rather than over, the original full-resolution screenshot.
+for node in shape(slides[4],4).iter():
+    if node.get('sz'):node.set('sz','1400')
+settext(11,5,'3.3. 필터·상세·확인 UI\nMainActivity.java, load / detailScreen',12,pos=(.55,6.35,9.5,.55))
+
 # Insert cloned feature pairs before connection evidence; preserve other order.
 order=list(range(1,15))+[23,24,25,26]+list(range(15,23))+[27,28,29,30,31,32,33,34,35,36]
 pres=E.fromstring(parts['ppt/presentation.xml']);ids=pres.find('p:sldIdLst',NS);rels=E.fromstring(parts['ppt/_rels/presentation.xml.rels'])
@@ -404,7 +415,16 @@ for i in [23,24,25,26,27,28,29,30,31,32,33,34,35,36]:E.SubElement(types,'{'+CT+'
 if demo.exists():E.SubElement(types,'{'+CT+'}Default',{'Extension':'mp4','ContentType':'video/mp4'})
 if not any(n.get('Extension')=='png' for n in types):E.SubElement(types,'{'+CT+'}Default',{'Extension':'png','ContentType':'image/png'})
 parts['[Content_Types].xml']=E.tostring(types,encoding='utf-8',xml_declaration=True)
-for i,slide in slides.items():parts[f'ppt/slides/slide{i}.xml']=E.tostring(slide,encoding='utf-8',xml_declaration=True)
+for i,slide in slides.items():
+    # Office repaired redundant paragraph-end formatting and empty runs.
+    # Removing these defaults was verified to open without a repair dialog.
+    for parent in slide.iter():
+        for child in list(parent):
+            if child.tag in {q('a','endParaRPr'),q('a','noAutofit')} or (child.tag==q('a','r') and not ''.join(child.itertext())):
+                parent.remove(child)
+    for text_node in slide.findall('.//a:t',NS):
+        text_node.set('{http://www.w3.org/XML/1998/namespace}space','preserve')
+    parts[f'ppt/slides/slide{i}.xml']=E.tostring(slide,encoding='utf-8',xml_declaration=True)
 output=ROOT/'FinalTerm 보고서.pptx'
 with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as result:
     for name,data in parts.items():
