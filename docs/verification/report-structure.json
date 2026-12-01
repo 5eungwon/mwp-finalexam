@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-12-01T14:19:39.210030+09:00",
+  "report_sha256": "75b05f7410903d971212a3ba7a6cf53e7133a2db1e7267f9daeb47a6f47679e5",
+  "checks": {
+    "slides": 36,
+    "rules_page_unchanged": true,
+    "grader_cells_blank_slide_8": true,
+    "grader_cells_blank_slide_12": true,
+    "mp4_embedded_exact": true,
+    "internal_video_relationship": true,
+    "raw_capture_bytes_preserved": true,
+    "no_duplicate_bullet_properties": true,
+    "no_unfilled_placeholder": true,
+    "no_credential_values_in_pptx": true,
+    "actual_demo_seconds": 119.125,
+    "git_commits": 10,
+    "required_folders": true,
+    "final_renderer": "LibreOffice 26.8.3 with installed Microsoft Malgun Gothic",
+    "powerpoint_final_video_playback_verified": false
+  },
+  "user_checks": [
+    "student direct observation and oral explanation",
+    "PowerPoint embedded video playback click",
+    "grading end date/service renewal",
+    "private access key handoff to grader",
+    "public GitHub publication scope"
+  ]
+}

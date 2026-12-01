@@ -1,0 +1,22 @@
+{
+  "status": "deployed",
+  "service_url": "https://asdfgh0986.pythonanywhere.com",
+  "deployed_at": "2026-12-01T12:40:35.074350+09:00",
+  "source": "/home/asdfgh0986/petlog-final/releases/20261201-033830/Service_System",
+  "virtualenv": "/home/asdfgh0986/.virtualenvs/home-guardian-assessment02-20261110-073148",
+  "backup": "/home/asdfgh0986/petlog-final/backups/20261201-033830",
+  "backup_integrity": "ok",
+  "old_source_and_media_preserved": true,
+  "checks": [
+    {
+      "name": "authenticated identity",
+      "status": 200
+    },
+    {
+      "name": "anonymous rejected",
+      "status": 401
+    }
+  ],
+  "expiry": "2027-01-01",
+  "final_safety_patch": "2026-12-01"
+}

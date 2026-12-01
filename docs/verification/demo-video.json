@@ -1,0 +1,48 @@
+{
+  "actual_recordings": true,
+  "edits": "sequential cuts, proportional scale and black padding only; no fabricated UI or overlays",
+  "audio": false,
+  "chapters_seconds": {
+    "Edge": 0,
+    "PythonAnywhere": 30,
+    "Android": 55
+  },
+  "source_clips": [
+    {
+      "name": "final-edge-take2.mov",
+      "max_seconds": 30
+    },
+    {
+      "name": "final-cloud-window.mov",
+      "max_seconds": 25
+    },
+    {
+      "name": "final-android.mp4",
+      "max_seconds": 65
+    }
+  ],
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080
+      }
+    ],
+    "format": {
+      "duration": "119.125000",
+      "size": "1570196"
+    }
+  },
+  "event": {
+    "id": 6,
+    "client_event_id": "a17ddde1-8caf-498f-8b79-9a08262ff938",
+    "captured_at": "2026-12-01T13:41:15.004507+09:00",
+    "title": "5579 dog / rest",
+    "confidence": 0.593671977519989,
+    "zone_id": "rest"
+  },
+  "full_decode_check_passed": true
+}

@@ -43,6 +43,7 @@ public class IntegrationTest extends ActivityInstrumentationTestCase2<MainActivi
             if(ready[0])break;Thread.sleep(200);
         }
         assertTrue("Authenticated photo must actually decode and display",ready[0]);
+        getInstrumentation().waitForIdleSync();Thread.sleep(200);
         captureRaw(activity,name);
     }
     private void captureRaw(MainActivity activity,String name) throws Exception {
@@ -52,8 +53,9 @@ public class IntegrationTest extends ActivityInstrumentationTestCase2<MainActivi
     }
     private Spinner firstSpinner(View view){if(view instanceof Spinner)return (Spinner)view;
         if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){Spinner s=firstSpinner(g.getChildAt(i));if(s!=null)return s;}}return null;}
-    private boolean hasPhoto(View view){if(view instanceof ImageView && ((ImageView)view).getDrawable()!=null)return true;
-        if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++)if(hasPhoto(g.getChildAt(i)))return true;}return false;}
+    private ImageView firstPhoto(View view){if(view instanceof ImageView)return (ImageView)view;
+        if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){ImageView photo=firstPhoto(g.getChildAt(i));if(photo!=null)return photo;}}return null;}
+    private boolean hasPhoto(View view){ImageView photo=firstPhoto(view);return photo!=null && photo.getDrawable()!=null;}
     public void testRealEventListDetailReview() throws Exception {
         new TokenVault(getInstrumentation().getTargetContext()).clear();
         MainActivity activity=getActivity();

@@ -1,0 +1,16 @@
+{
+  "checked_at": "2026-12-01T13:28:48.989463+09:00",
+  "executed_source": "reference_code/assessment02/changedetection.py (unchanged)",
+  "adaptation": "JWT to Token header and 5579 title for current API",
+  "fault": "first real 201 response lost after server commit",
+  "http_statuses": [
+    201,
+    201
+  ],
+  "stored_post_ids": [
+    1,
+    2
+  ],
+  "stored_rows": 2,
+  "real_video_frame": 100
+}

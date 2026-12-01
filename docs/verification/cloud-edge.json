@@ -1,0 +1,51 @@
+{
+  "started": {
+    "time": "2026-12-01T12:41:25.885129+09:00",
+    "kind": "started",
+    "source": "/Users/gimseung-won/Downloads/반려동물동영상.mp4",
+    "path": "/Users/gimseung-won/mwp-final/mwp-finalexam",
+    "owner_tag": "5579",
+    "classes": 80,
+    "roi": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "record_classes": [
+      "cat",
+      "dog"
+    ],
+    "fps": 30.0
+  },
+  "entry": {
+    "time": "2026-12-01T12:41:32.357538+09:00",
+    "kind": "entry",
+    "client_event_id": "39642345-95ae-41f2-ac85-5bdb0be060ee",
+    "title": "5579 dog / rest",
+    "captured_at": "2026-12-01T03:41:29.218226+00:00",
+    "class_name": "dog",
+    "confidence": 0.593671977519989,
+    "zone_id": "rest",
+    "source_seconds": 3.333,
+    "frame": 100
+  },
+  "upload": {
+    "time": "2026-12-01T12:41:34.756693+09:00",
+    "kind": "upload",
+    "client_event_id": "39642345-95ae-41f2-ac85-5bdb0be060ee",
+    "status": "sent",
+    "http": 201,
+    "id": 1
+  },
+  "summary": {
+    "time": "2026-12-01T12:41:41.750642+09:00",
+    "kind": "summary",
+    "frames": 197,
+    "raw_detections": 459,
+    "events": 1,
+    "pending": 0,
+    "elapsed_seconds": 15.866,
+    "source_seconds": 6.567
+  }
+}

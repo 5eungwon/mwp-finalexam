@@ -40,7 +40,7 @@ def body_text(tx,text,size=None,color='263B55',bold=False):
     old_props=copy.deepcopy(old.find('a:pPr',NS)) if old is not None and old.find('a:pPr',NS) is not None else E.Element(q('a','pPr'))
     old_props.set('marL','0');old_props.set('indent','0')
     for child in list(old_props):
-        if child.tag in [q('a','buChar'),q('a','buAutoNum'),q('a','tabLst')]:old_props.remove(child)
+        if child.tag in [q('a','buChar'),q('a','buAutoNum'),q('a','buNone'),q('a','tabLst')]:old_props.remove(child)
     E.SubElement(old_props,q('a','buNone'))
     for p in list(tx.findall('a:p',NS)):tx.remove(p)
     for line in text.split('\n'):
@@ -49,6 +49,7 @@ def body_text(tx,text,size=None,color='263B55',bold=False):
         sf=E.SubElement(rp,q('a','solidFill'));E.SubElement(sf,q('a','srgbClr'),{'val':color})
         E.SubElement(rp,q('a','latin'),{'typeface':'맑은 고딕'});E.SubElement(rp,q('a','ea'),{'typeface':'맑은 고딕'})
         E.SubElement(run,q('a','t')).text=line
+        end=copy.deepcopy(rp);end.tag=q('a','endParaRPr');p.append(end)
 
 
 def settext(i,id,text,size=14,color='263B55',pos=None):
@@ -87,10 +88,13 @@ def addtext(i,text,x,y,w,h,size=13,color='263B55',fill=None,outline=None):
     return sp
 
 
-def addimage(i,path,x,y,w,h):
+def addimage(i,path,x,y,w,h,crop=None):
     path=ROOT/path
     if not path.exists():return False
-    data=path.read_bytes();im=Image.open(path);ratio=min(w/im.width,h/im.height);ww,hh=im.width*ratio,im.height*ratio
+    data=path.read_bytes();im=Image.open(path)
+    iw,ih=im.width,im.height
+    if crop:iw*=1-crop[0]-crop[2];ih*=1-crop[1]-crop[3]
+    ratio=min(w/iw,h/ih);ww,hh=iw*ratio,ih*ratio
     x+=(w-ww)/2;y+=(h-hh)/2
     name=f'petlog-{i}-{path.stem}.png';parts['ppt/media/'+name]=data
     relpath=f'ppt/slides/_rels/slide{i}.xml.rels'
@@ -99,7 +103,9 @@ def addimage(i,path,x,y,w,h):
     E.SubElement(rels,'{'+REL+'}Relationship',{'Id':rid,'Type':NS['r']+'/image','Target':'../media/'+name});parts[relpath]=E.tostring(rels,encoding='utf-8',xml_declaration=True)
     tree=slides[i].find('./p:cSld/p:spTree',NS);id=max(int(n.get('id')) for n in tree.findall('.//p:cNvPr',NS))+1
     pic=E.SubElement(tree,q('p','pic'));nv=E.SubElement(pic,q('p','nvPicPr'));E.SubElement(nv,q('p','cNvPr'),{'id':str(id),'name':path.name,'descr':'실행 중인 화면 직접 캡처. 원본 픽셀과 이미지 바이트 보존.'});E.SubElement(nv,q('p','cNvPicPr'));E.SubElement(nv,q('p','nvPr'))
-    bf=E.SubElement(pic,q('p','blipFill'));E.SubElement(bf,q('a','blip'),{q('r','embed'):rid});E.SubElement(E.SubElement(bf,q('a','stretch')),q('a','fillRect'))
+    bf=E.SubElement(pic,q('p','blipFill'));E.SubElement(bf,q('a','blip'),{q('r','embed'):rid})
+    if crop:E.SubElement(bf,q('a','srcRect'),dict(zip(['l','t','r','b'],[str(round(v*100000)) for v in crop])))
+    E.SubElement(E.SubElement(bf,q('a','stretch')),q('a','fillRect'))
     pr=E.SubElement(pic,q('p','spPr'));xf=E.SubElement(pr,q('a','xfrm'));E.SubElement(xf,q('a','off'),{'x':inch(x),'y':inch(y)});E.SubElement(xf,q('a','ext'),{'cx':inch(ww),'cy':inch(hh)});E.SubElement(E.SubElement(pr,q('a','prstGeom'),{'prst':'rect'}),q('a','avLst'))
     return True
 
@@ -191,7 +197,7 @@ for target,source in [(23,13),(24,14),(25,13),(26,14)]:
 features=[(13,14,'F1','시간 조건으로 반복 감지 억제',[
     '직접 제공한 6.57초 영상에서 기존 0→1 전환 9회. 짧은 미검출마다 재진입으로 처리한다. Codex가 로컬에서 측정했고 학생 직접 관찰은 확인 전이다.',
     'confidence 0.5 이상 3프레임을 연속 확인하고, 3초 미검출 후 재등록한다. 개체 추적은 계획 범위 밖이며 같은 종의 신원 구별 없이 중복 장면을 줄이는 시간 조건을 선택했다.',
-    'Edge_System/detection.py:13, OccupancyDetector\nEdge_System/detection.py:26, update()\nService / Client: 공통 이벤트 등록·조회 사용',
+    'Edge_System/detection.py:13, OccupancyDetector\nEdge_System/detection.py:27, update()\nService / Client: 공통 이벤트 등록·조회 사용',
     '기존02의 즉시 0→1 규칙·ROI·COCO 추론을 참고. 새 count / occupied / last_seen 상태를 작성했다. ROI 자체는 기존 기능. 핵심 코드 캡처는 추가 확보가 필요하다.',
     '같은 종류 여러 마리를 구별하지 않는다. 3초 이내 실제 퇴장·재진입은 하나로 묶을 수 있다. 짧은 영상 1개 결과를 일반 성능으로 해석할 수 없다.'
 ]),(23,24,'F2','응답 유실 시 중복 저장 방지',[
@@ -203,7 +209,7 @@ features=[(13,14,'F1','시간 조건으로 반복 감지 억제',[
 ]),(25,26,'F3','날짜·동물 종류 조합 검색',[
     '기존02의 문자열 검색과 미확인 필터만으로는 촬영 날짜와 고양이·강아지 분류를 함께 지정하기 어렵다. 검색 시간의 사용자 측정값은 확보하지 않았다.',
     'captured_at은 Asia/Seoul 날짜로 해석하고 class_name을 cat/dog로 제한한다. 서버에서 조합 필터를 적용해 Android에 페이지 목록을 보낸다. 앱에서 현재 페이지만 걸러내는 대안은 이전 기록을 누락한다.',
-    'Service_System/events/views.py:22 filtered_events\nClient_System/app/src/main/java/kr/ac/petlog/\nMainActivity.java:105 listScreen / :123 load',
+    'Service_System/events/views.py:22 filtered_events\nClient_System/app/src/main/java/kr/ac/petlog/\nMainActivity.java:105 listScreen / :125 load',
     '기존02의 확인 상태 UI는 공통 기능으로 유지. 신규 범위는 구조화한 date·class_name 필터, 잘못된 필터 400, Java 날짜 선택·동물 선택의 조합 요청이다.',
     '한국 시간 하루 기준이며 다중 시간대 선택은 제공하지 않는다. 사진 내용 자체를 의미 검색하지 않는다. 사용자 탐색 시간 개선은 아직 측정하지 않았다.'
 ])]
@@ -221,7 +227,7 @@ for desc,evidence,num,title,rows in features:
         settext(evidence,5,'적용 후: 같은 영상의 자동 등록 1건\n연속 3프레임·3초 미감지 조건',12)
         addimage(evidence,'docs/evidence/f1-before.png',.75,2.0,4.4,1.65)
         addimage(evidence,'docs/evidence/f1-after.png',5.62,2.0,4.4,1.65)
-    if num=='F3':addimage(evidence,'docs/evidence/android-list.png',.8,4.65,3.8,1.7)
+
 
 # Connection evidence and scenario use actual views, never synthetic mockups.
 settext(15,4,'같은 데이터: 5579 dog / rest. 실제 영상에서 자동 생성한 이벤트\n클라우드 동작·UUID 연결 상태는 아래에 실제 확인한 범위만 기재',13,pos=(.63,1.25,9.5,.9))
@@ -240,9 +246,9 @@ commit_map={'외부 원본 코드 가져오기':'af7d7bb','기본 요구조건 �
 for row,(stage,hashes) in enumerate(commit_map.items(),1):
     cell(17,row,0,stage,11);cell(17,row,1,hashes,10);cell(17,row,2,'2026-12-01',10);cell(17,row,3,{'외부 원본 코드 가져오기':'기존02 비교 원본 분리','기본 요구조건 구현':'이벤트 서버·Java 앱','자유 기능 구현 (F1~F3)':'시간 조건·중복키·조합 필터','수정, 오류 해결':'PATCH 오류·Android 호환'}[stage],11)
 settext(17,5,'실제 로컬 개발 커밋 '+str(max(0,len(log)-1))+'회\n'+ '\n'.join(log[:7])+'\n\ngit log 터미널 실행 캡처는 미확보\n커밋 해시·날짜는 실제 Git에서 읽음',11,pos=(.63,3.8,9.5,2.7))
-for row,text in enumerate(['Android 목록·상태 처리는 성공했지만 사진이 비어 보임. 실제 요청은 HTTP 406. 수정 전 앱 화면을 별도로 보존했다.','Accept: image/*를 DRF JSON 렌더러가 거부해 FileResponse까지 도달하지 못함. Django 실제 요청 로그와 에뮬레이터 화면으로 원인 확인.','events/negotiation.py, PrivateImageNegotiation 추가. events/views.py의 두 image action에만 적용. 오류는 JSON, 정상 사진은 JPEG/PNG.','이미지 테스트에서 image/* 헤더를 포함해 HTTP 200 확인. Android 계측 테스트는 ImageView 실제 표시까지 확인. 수정 전후 캡처를 아래에 첨부.'],1):cell(18,row,1,text,11)
+for row,text in enumerate(['Android 목록·상태 처리는 성공했지만 사진이 비어 보임. 실제 요청은 HTTP 406. 수정 전 앱 화면을 별도로 보존했다.','Accept: image/*를 DRF JSON 렌더러가 거부해 FileResponse까지 도달하지 못함. Django 실제 요청 로그와 에뮬레이터 화면으로 원인 확인.','events/negotiation.py, PrivateImageNegotiation 추가. events/views.py의 두 image action에만 적용. 오류는 JSON, 정상 사진은 JPEG/PNG.','이미지 테스트에서 image/* 헤더를 포함해 HTTP 200 확인. Android 계측 테스트는 ImageView 실제 표시까지 확인. 수정 전후 실제 캡처는 마지막 오류 해결 부록에 첨부.'],1):cell(18,row,1,text,11)
 settext(19,4,'AI 사용 내용을 실제 수행 주체와 구분\n학생의 직접 코드 검토·수정·구두 설명 준비는 제출 전 확인 필요',14,pos=(.63,1.25,9.4,.8))
-ai=[['OpenAI Codex','Edge / Django / Java 앱 전체 구현\n기존02와 신규 기능 비교','Django 20개 / Edge 16개\n실제 영상·Android 계측','학생 직접 코드 수정은 미확인\n영상 제공·배포 선택·로그인은 학생 수행'],['OpenAI Codex','오류 수정 및 배포 준비\nnegotiation.py, Api.java 등','406 이미지 오류 재현·수정\n실제 화면 비교','Codex가 수정한 내용을\n학생 직접 수정으로 기재하지 않음'],['OpenAI Codex','보고서 템플릿 작성·점검','원본 작성 규칙 유지\n표·캡처·영상 포함 여부 검사','제출 전 상태표에서\n남은 증빙을 직접 확인']]
+ai=[['OpenAI Codex','Edge / Django / Java 앱 전체 구현\n기존02와 신규 기능 비교','Django 22개 / Edge 16개\n실제 영상·Android 계측','학생 직접 코드 수정은 미확인\n영상 제공·배포 선택·로그인은 학생 수행'],['OpenAI Codex','오류 수정 및 배포 준비\nnegotiation.py, Api.java 등','406 이미지 오류 재현·수정\n실제 화면 비교','Codex가 수정한 내용을\n학생 직접 수정으로 기재하지 않음'],['OpenAI Codex','보고서 템플릿 작성·점검','원본 작성 규칙 유지\n표·캡처·영상 포함 여부 검사','제출 전 상태표에서\n남은 증빙을 직접 확인']]
 for row,values in enumerate(ai,1):
     for col,text in enumerate(values):cell(19,row,col,text,11)
 settext(20,4,'본인 영상으로 Edge → Service → Client 구동을 기록하는 1~3분 데모\n현재 내장 여부: 최종 점검표 참조',15,pos=(.63,1.25,9.4,1.0))
@@ -259,7 +265,7 @@ for target in [27,28,29,30]:
         if r.get('Type','').endswith('/notesSlide'):rels.remove(r)
     parts[f'ppt/slides/_rels/slide{target}.xml.rels']=E.tostring(rels,encoding='utf-8',xml_declaration=True)
     clear_content(target)
-for target,num,path,desc in [(27,'F1','code-f1.png','Edge_System/detection.py, update(), 45~56행'),(28,'F2','code-f2.png','Service_System/events/views.py, create() / replay(), 65~95행'),(29,'F3','code-f3.png','Service_System/events/views.py, filtered_events(), 22~37행')]:
+for target,num,path,desc in [(27,'F1','code-f1.png','Edge_System/detection.py, update(), 46~57행'),(28,'F2','code-f2.png','Service_System/events/views.py, create() / replay(), 65~95행'),(29,'F3','code-f3.png','Service_System/events/views.py, filtered_events(), 22~37행')]:
     settext(target,3,f'부록: {num} 핵심 코드 (실제 편집기 캡처)',20,pos=(.63,.66,9.4,.45))
     addtext(target,desc,.63,1.14,9.4,.4,12)
     addimage(target,'docs/evidence/'+path,.63,1.62,9.5,5.25)
@@ -274,8 +280,109 @@ settext(24,6,'정상 사례\n본인 영상 프레임 100의 감지 사진\nOutbo
 settext(24,7,'예외 사례\n동일 UUID의 다른 제목은 실제 HTTP 409\n401은 blocked, 파일 보존\n응답 화면 캡처는 추가 확보 필요',12)
 settext(26,6,'정상 사례\nAndroid에서 오늘·강아지 필터 조합\n사진 조회와 확인 상태 저장',12)
 settext(26,7,'예외 사례\n고양이 필터는 0건, 빈 목록 안내\n잘못된 보안키는 실제 연결 실패 안내',12)
-addimage(26,'docs/evidence/android-filter-dog.png',.8,4.6,3.8,1.95)
-addimage(26,'docs/evidence/android-filter-empty.png',5.7,4.6,3.8,1.95)
+addimage(26,'docs/evidence/android-filter-dog.png',.8,5.0,3.8,1.5)
+addimage(26,'docs/evidence/android-filter-empty.png',5.7,5.0,2.0,1.5)
+
+# Final genuine execution evidence, retained at full resolution in appendices.
+clear_content(9,keep=(2,))
+addtext(9,'YOLOv5n 공식 v7.0 ONNX / COCO 80클래스 추론\n기록 대상 cat·dog / 클래스 점유 변화 / HTTP multipart POST',.63,1.25,9.4,.9,15)
+addimage(9,'docs/evidence/edge-terminal.png',.63,2.3,9.4,3.9)
+addtext(9,'실제 영상 197프레임, 전체 검출 459개, 이벤트 1건, HTTP 201 / ID 4 / 대기 0건\n구현: yolo.py detect(), detection.py update(), outbox.py flush(). 확대 증빙은 부록.',.63,6.35,9.4,.55,11)
+settext(7,4,'제공 영상 로컬 측정: 197프레임 / 30fps / 6.57초\n동일 모델·신뢰도 0.5에서 기존 0→1 규칙 9회, 새 시간 조건 1회\n강아지 검출 35프레임. 짧은 미검출마다 기존 규칙의 재진입 반복.\n\n측정: Codex가 기존02 전환 규칙을 같은 YOLO 출력에 적용.\n학생의 ch08 직접 실행·관찰은 별도 확인 필요.',14,pos=(.63,1.22,9.4,2.0))
+settext(14,6,'정상: 영상 프레임 100에서 강아지 진입\n신뢰도 0.594 / 이벤트 ID 4\nHTTP 201, 대기 0건 (확대: Edge 부록)',12)
+settext(14,7,'예외: 같은 실제 영상, ROI 좌상단 5%\n197프레임 추론 결과 이벤트 0건\n실제 터미널 캡처는 예외 부록',12)
+settext(24,4,'적용 전: 기존02 원본 재전송 로직 실행\n실제201 응답 유실 뒤 재전송201\n동일 사진이 별도 ID 2건으로 저장',12)
+settext(24,7,'예외: 다른 제목으로 같은 UUID 재사용409\n401은 blocked·파일 보존 (단위 테스트)\n실제 응답 화면은 재전송 부록',12)
+settext(15,4,'5579 dog / rest · 이벤트 #4 · 2026-12-01 13:24:03 KST\nUUID: ec2d44a1-2bbf-45e7-86e5-fcaf661f7ddb',13,pos=(.63,1.25,9.5,.9))
+settext(15,5,'① Edge\n원본 영상 자동 추론 → POST\nHTTP 201 / ID 4',12)
+addimage(15,'docs/evidence/edge-terminal.png',.65,3.25,2.9,2.7)
+settext(15,7,'② Service\nPythonAnywhere HTTPS\n같은 ID·UUID·촬영 시각',12)
+settext(15,9,'③ Client\n목록·상세의 같은 이벤트 #4\n확인 상태 서버 저장',12)
+settext(17,5,'캡처 시점 개발 커밋8회(초기화 제외). 이후 보완 커밋은 Git 이력 참조. 전체 확대는 부록.',11,pos=(.63,3.7,9.5,.4))
+addimage(17,'docs/evidence/git-log.png',.63,4.2,9.5,2.6)
+# Extra full-size actual captures preserve small text readability.
+for target,title,file,desc in [(31,'Edge 실제 클라우드 전송','edge-terminal.png','본인 촬영 영상 / 5579 / 이벤트 #4 / 201 / 대기 0'),(32,'F2 실제 응답 유실 전후','f2-terminal.png','기존02 원본 2건 / 신규 UUID 재전송 1건 / 다른 내용은409'),(33,'F1 실제 구역 밖 입력','f1-exception.png','같은 197프레임 / ROI [0,0,0.05,0.05] / 이벤트 0건'),(34,'실제 git log 실행','git-log.png','경로·날짜·실제 단계별 커밋. 개발 날짜를 소급하지 않음')]:
+    slides[target]=copy.deepcopy(slides[6]);rels=E.fromstring(parts['ppt/slides/_rels/slide6.xml.rels'])
+    for r in list(rels):
+        if r.get('Type','').endswith('/notesSlide'):rels.remove(r)
+    parts[f'ppt/slides/_rels/slide{target}.xml.rels']=E.tostring(rels,encoding='utf-8',xml_declaration=True)
+    clear_content(target);settext(target,3,'부록: '+title,20,pos=(.63,.66,9.4,.45))
+    addtext(target,desc,.63,1.14,9.4,.4,12)
+    addimage(target,'docs/evidence/'+file,.63,1.62,9.5,5.25)
+
+# OOXML video object, with both internal video and media relationships.
+# Format reference: Microsoft Learn, Add a video to a slide in a presentation.
+demo=ROOT/'deliverables/demo.mp4'
+if demo.exists():
+    clear_content(20);settext(20,3,'데모: 실제 Edge → Service → Android',20)
+    addtext(20,'본인 촬영 영상으로 자동 감지한 같은 이벤트. 클릭하여 재생.\n실제 화면 녹화를 순서대로 이어 붙임. 무음 / 화면 합성 없음.',.63,1.23,9.4,.8,14)
+    addimage(20,'docs/evidence/service-cloud-detail.png',.85,2.2,9.1,4.45)
+    pic=slides[20].find('./p:cSld/p:spTree',NS).findall('p:pic',NS)[-1]
+    nv=pic.find('p:nvPicPr',NS);prop=nv.find('p:cNvPr',NS);prop.set('name','PetLog actual demo.mp4')
+    E.SubElement(prop,q('a','hlinkClick'),{q('r','id'):'','action':'ppaction://media'})
+    app=nv.find('p:nvPr',NS);E.SubElement(app,q('a','videoFile'),{q('r','link'):'rIdPetLogVideo'})
+    ext=E.SubElement(E.SubElement(app,q('p','extLst')),q('p','ext'),{'uri':'{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}'})
+    E.SubElement(ext,'{http://schemas.microsoft.com/office/powerpoint/2010/main}media',{q('r','embed'):'rIdPetLogMedia'})
+    relpath='ppt/slides/_rels/slide20.xml.rels';rels=E.fromstring(parts[relpath])
+    for rid,typ in [('rIdPetLogVideo',NS['r']+'/video'),('rIdPetLogMedia','http://schemas.microsoft.com/office/2007/relationships/media')]:
+        E.SubElement(rels,'{'+REL+'}Relationship',{'Id':rid,'Type':typ,'Target':'../media/petlog-demo.mp4'})
+    parts[relpath]=E.tostring(rels,encoding='utf-8',xml_declaration=True);parts['ppt/media/petlog-demo.mp4']=demo.read_bytes()
+
+cell(13,3,1,'Edge_System/detection.py:27 update()\nService_System/events/views.py:65 create()\nClient_System/app/src/main/java/kr/ac/petlog/MainActivity.java:125 load(), :165 detailScreen() (공통 조회)',10)
+cell(23,3,1,'Edge_System/outbox.py:29 enqueue(), :57 flush()\nService_System/events/models.py:24 Event.Meta\nService_System/events/views.py:65 create(), :84 replay()\nClient는 전송에 관여하지 않으며 공통 load()로 저장 결과 조회',10)
+
+# Compact the 14-row condition matrix without deleting template rows or grader cells.
+for row,tr in enumerate(tbl8.findall('a:tr',NS)):
+    tr.set('h',inch(.4 if row==0 else (.36 if row>=11 else .29)))
+    for col,tc in enumerate(tr.findall('a:tc',NS)):
+        tx=tc.find('a:txBody',NS);text='\n'.join(''.join(n.text or '' for n in p.findall('.//a:t',NS)) for p in tx.findall('a:p',NS))
+        body_text(tx,text,8.5 if row==0 else (7 if col==4 else 8),'FFFFFF' if row==0 else '263B55',row==0)
+        bp=tx.find('a:bodyPr',NS);bp.attrib.update(lIns='30000',rIns='30000',tIns='10000',bIns='10000')
+        tc.find('a:tcPr',NS).attrib.update(marL='30000',marR='30000',marT='0',marB='0')
+        for pp in tx.findall('a:p/a:pPr',NS):
+            for child in list(pp):
+                if child.tag in [q('a','lnSpc'),q('a','spcBef'),q('a','spcAft')]:pp.remove(child)
+            spacing=E.Element(q('a','lnSpc'));E.SubElement(spacing,q('a','spcPct'),{'val':'100000'});pp.insert(0,spacing)
+frame=slides[8].find('.//p:graphicFrame/p:xfrm',NS);frame.find('a:off',NS).set('y',inch(1.25));frame.find('a:ext',NS).set('cy',inch(4.74))
+settext(8,6,'판정 칸은 공란. 구현 위치는 저장소 기준 경로. PythonAnywhere: 배포 확인',9,pos=(.5,6.45,9.8,.3))
+# Evidence crops are native PowerPoint views of the same original capture bytes.
+addimage(14,'docs/evidence/edge-terminal.png',.75,4.95,4.4,1.5)
+addimage(14,'docs/evidence/f1-exception.png',5.65,4.95,4.4,1.5,crop=(0,0,0,.6))
+addimage(24,'docs/evidence/f2-terminal.png',.75,2.05,4.4,1.6,crop=(0,.08,0,.55))
+addimage(24,'docs/evidence/f2-terminal.png',5.65,2.05,4.4,1.6,crop=(0,.43,0,0))
+addimage(24,'docs/evidence/edge-terminal.png',.75,5.0,4.4,1.5)
+addimage(24,'docs/evidence/f2-terminal.png',5.65,5.0,4.4,1.5,crop=(0,.43,0,0))
+addimage(26,'docs/evidence/service-cloud-filter.png',5.65,2.05,4.4,1.6)
+
+settext(26,6,'정상: 오늘·강아지 필터로 사진 조회\n확인 완료 상태 서버 저장',12)
+settext(26,7,'예외: 고양이 0건 → 빈 목록 안내\n잘못된 보안키 → 연결 실패 안내',12)
+addtext(31,'감지 이벤트 출력 → HTTP 201 확인: 2.286초 (이 실행 1회, Android 조회 지연은 별도)',.63,6.83,9.4,.3,10)
+
+# Original assessment02 was executed separately, preserving its source and DB.
+addimage(26,'docs/evidence/f3-before.png',.75,2.05,4.4,1.6)
+addimage(26,'docs/evidence/android-auth-error.png',7.9,5.0,2.0,1.5)
+settext(7,4,'실제 촬영 영상: 197프레임 / 30fps / 6.57초\n동일 YOLOv5n 출력에서 기존02 원본 자동 등록9건, 새 시간 조건1건.\n강아지 검출35프레임. 짧은 미검출마다 기존 규칙의 재진입 반복.\n\nCodex가 기존02 서버·ChangeDetection을 별도 사본으로 실행.\n추론 입력은 ONNX 어댑터, 제목5579 추가. 학생 직접 관찰은 확인 필요.',14,pos=(.63,1.22,9.4,2.0))
+# Replace the earlier local-only screenshot on the necessity page.
+for pic in list(slides[7].find('./p:cSld/p:spTree',NS).findall('p:pic',NS)):
+    slides[7].find('./p:cSld/p:spTree',NS).remove(pic)
+addimage(7,'docs/evidence/f3-before.png',.63,3.3,9.5,3.1)
+for target,title in [(35,'F3 실제 필터와 오류 화면'),(36,'기존02 원본 실행 화면')]:
+    slides[target]=copy.deepcopy(slides[6]);rels=E.fromstring(parts['ppt/slides/_rels/slide6.xml.rels'])
+    for r in list(rels):
+        if r.get('Type','').endswith('/notesSlide'):rels.remove(r)
+    parts[f'ppt/slides/_rels/slide{target}.xml.rels']=E.tostring(rels,encoding='utf-8',xml_declaration=True)
+    clear_content(target);settext(target,3,'부록: '+title,20,pos=(.63,.66,9.4,.45))
+for x,title,file in [(.65,'오늘·강아지','android-filter-dog.png'),(4.05,'고양이: 빈 목록','android-filter-empty.png'),(7.45,'잘못된 보안키','android-auth-error.png')]:
+    addtext(35,title,x,1.2,2.7,.4,14);addimage(35,'docs/evidence/'+file,x,1.8,2.7,4.65)
+addtext(36,'격리된 기존02 Django 원본 / 같은 영상 자동 등록9건 / 문자열 검색·미확인 필터',.63,1.2,9.4,.5,12)
+addimage(36,'docs/evidence/f3-before.png',.63,1.85,9.5,4.95)
+
+# Keep every stage caption tied to the latest automatically generated demo event.
+demo_event=json.loads((ROOT/'docs/verification/demo-event.json').read_text())
+for slide in slides.values():
+    for node in slide.findall('.//a:t',NS):
+        if node.text:
+            node.text=node.text.replace('#4','#'+str(demo_event['id'])).replace('ID 4','ID '+str(demo_event['id'])).replace('ec2d44a1-2bbf-45e7-86e5-fcaf661f7ddb',demo_event['client_event_id']).replace('2026-12-01 13:24:03','2026-12-01 13:41:15')
 
 # Speaker notes trace actual code and external implementation references.
 for i in range(1,23):
@@ -283,22 +390,27 @@ for i in range(1,23):
     source_note(i,'출처: 제공 계획서 및 보고서 양식 v2.0. 구현 근거: 현재 저장소 소스와 docs/verification/.\n기존 코드 차이: docs/code-provenance.md. AI 수행 범위: docs/ai-usage.md.\n공식 모델: https://github.com/ultralytics/yolov5/tree/v7.0\n배포: https://help.pythonanywhere.com/pages/DeployExistingDjangoProject/\n학생 직접 관찰/검토 여부를 Codex 수행과 혼동하지 않음. 미확보 캡처를 로그 화면이나 합성 이미지로 대신하지 않음.')
 
 # Insert cloned feature pairs before connection evidence; preserve other order.
-order=list(range(1,15))+[23,24,25,26]+list(range(15,23))+[27,28,29,30]
+order=list(range(1,15))+[23,24,25,26]+list(range(15,23))+[27,28,29,30,31,32,33,34,35,36]
 pres=E.fromstring(parts['ppt/presentation.xml']);ids=pres.find('p:sldIdLst',NS);rels=E.fromstring(parts['ppt/_rels/presentation.xml.rels'])
 existing={int(r.get('Target').split('slide')[-1].split('.')[0]):r.get('Id') for r in rels if r.get('Type','').endswith('/slide')}
-for i in [23,24,25,26,27,28,29,30]:
+for i in [23,24,25,26,27,28,29,30,31,32,33,34,35,36]:
     rid='rIdPetLogSlide'+str(i);existing[i]=rid;E.SubElement(rels,'{'+REL+'}Relationship',{'Id':rid,'Type':NS['r']+'/slide','Target':f'slides/slide{i}.xml'})
 for child in list(ids):ids.remove(child)
 for number,i in enumerate(order,256):E.SubElement(ids,q('p','sldId'),{'id':str(number),q('r','id'):existing[i]})
 # Disable automatic compression while embedding the original capture bytes.
 pres.set('autoCompressPictures','0');parts['ppt/presentation.xml']=E.tostring(pres,encoding='utf-8',xml_declaration=True);parts['ppt/_rels/presentation.xml.rels']=E.tostring(rels,encoding='utf-8',xml_declaration=True)
 types=E.fromstring(parts['[Content_Types].xml'])
-for i in [23,24,25,26,27,28,29,30]:E.SubElement(types,'{'+CT+'}Override',{'PartName':f'/ppt/slides/slide{i}.xml','ContentType':'application/vnd.openxmlformats-officedocument.presentationml.slide+xml'})
+for i in [23,24,25,26,27,28,29,30,31,32,33,34,35,36]:E.SubElement(types,'{'+CT+'}Override',{'PartName':f'/ppt/slides/slide{i}.xml','ContentType':'application/vnd.openxmlformats-officedocument.presentationml.slide+xml'})
+if demo.exists():E.SubElement(types,'{'+CT+'}Default',{'Extension':'mp4','ContentType':'video/mp4'})
 if not any(n.get('Extension')=='png' for n in types):E.SubElement(types,'{'+CT+'}Default',{'Extension':'png','ContentType':'image/png'})
 parts['[Content_Types].xml']=E.tostring(types,encoding='utf-8',xml_declaration=True)
 for i,slide in slides.items():parts[f'ppt/slides/slide{i}.xml']=E.tostring(slide,encoding='utf-8',xml_declaration=True)
 output=ROOT/'FinalTerm 보고서.pptx'
 with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as result:
-    for name,data in parts.items():result.writestr(name,data)
+    for name,data in parts.items():
+        # OPC parsers in Office/LibreOffice expect these metadata roots unprefixed.
+        if name=='[Content_Types].xml' or name.endswith('.rels'):
+            data=data.replace(b'xmlns:ns0=',b'xmlns=').replace(b'<ns0:',b'<').replace(b'</ns0:',b'</')
+        result.writestr(name,data)
 print(output)
 print('Slides:',len(order),'native tables and source master retained')

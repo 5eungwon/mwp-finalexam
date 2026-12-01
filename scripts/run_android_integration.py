@@ -27,4 +27,4 @@ out=ROOT/'docs/evidence';out.mkdir(exist_ok=True)
 for name in ['android-list.png','android-detail.png','android-reviewed.png','android-list-reviewed.png','android-filter-dog.png','android-filter-empty.png','android-auth-error.png']:
     screenshot=run('exec-out','run-as','kr.ac.petlog','cat','files/'+name,stdout=subprocess.PIPE).stdout
     (out/name).write_bytes(screenshot)
-(ROOT/'docs/verification/android-integration.txt').write_text(text)
+(ROOT/'docs/verification/android-integration.txt').write_text(text.rstrip()+'\n')

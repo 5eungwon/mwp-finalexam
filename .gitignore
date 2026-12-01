@@ -29,3 +29,8 @@ evidence/private/
 docs/coverage/
 *.apk
 ~$*.pptx
+
+.local_secret_key
+reference_code/**/media/
+deliverables/*.zip
+deliverables/*.bundle

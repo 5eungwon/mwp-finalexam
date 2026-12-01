@@ -70,7 +70,7 @@ APK: `Client_System/app/build/outputs/apk/debug/app-debug.apk`. 서버 주소·�
 
 ## API
 
-모든 이벤트 요청은 `Authorization: Token <보안키>` 또는 웹 로그인 세션이 아닌 앱용 토큰이 필요합니다. 사진은 공개 미디어 URL로 제공하지 않습니다.
+이벤트 API는 `Authorization: Token <보안키>` 헤더를 사용합니다. 웹 갤러리는 보안키로 로그인한 뒤 별도 세션을 사용합니다. 사진은 인증 후 조회합니다.
 
 | 경로 | 동작 |
 |---|---|
@@ -122,3 +122,19 @@ cd ..
 | ANDROID_HOME / JAVA_HOME | Android 빌드·계측 환경 |
 
 PythonAnywhere 배포 도구는 명시적으로 허용된 `.build/private/pythonanywhere-token`에서 관리 API 키를 읽습니다. 소스·원격 명령·로그에는 키를 넣지 않습니다. [배포 및 복구](docs/PYTHONANYWHERE.md), [기존 코드 차이](docs/code-provenance.md), [AI 활용 기록](docs/ai-usage.md), [실제 오류 해결](docs/troubleshooting.md)를 확인하세요.
+
+## 실제 제출 파일과 재현
+
+`deliverables/펫로그_제출물.zip`에 소스·보고서·119초 데모·APK·제공 입력 영상을 묶습니다. 비공개 접속 정보와 DB는 제외합니다. `deliverables/input.mp4`는 제공된197프레임 입력으로, 공개 Git에는 포함하지 않습니다. 모델을 받은 뒤 `--source deliverables/input.mp4`로 같은 검증을 재현할 수 있습니다. 조회용 키는 로컬 `.build/private/조회용접속.txt`에서 확인해 별도로 전달합니다.
+
+기존02 실행 비교는 제품 코드와 별도입니다. 필요할 때만 다음 명령을 실행합니다.
+
+```sh
+.venv/bin/python -m pip install PyJWT==2.15.1
+.venv/bin/python scripts/prepare_legacy.py
+.venv/bin/python .build/legacy-service/manage.py runserver 127.0.0.1:8001 --noreload
+# 별도 터미널
+.venv/bin/python -m scripts.run_legacy_baseline
+```
+
+원본 전환·outbox·Django 코드는 수정하지 않고 ONNX 추론 출력과5579 제목만 연결합니다. 원본 자동등록9건과 같은 출력의 신규조건1건을 실제 확인했습니다. 학생 직접 관찰·구두 설명 준비와 AI 검증을 구분한 최종 상태는 제출 점검표를 확인하세요.

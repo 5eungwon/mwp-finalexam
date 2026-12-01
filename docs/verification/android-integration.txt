@@ -1,0 +1,6 @@
+
+kr.ac.petlog.IntegrationTest:.
+Test results for InstrumentationTestRunner=.
+Time: 11.964
+
+OK (1 test)

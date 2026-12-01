@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-12-01T13:29:03.634880+09:00",
+  "server": "https://asdfgh0986.pythonanywhere.com",
+  "client_event_id": "9fb959d8-7707-44bd-8e46-e5791a0c800b",
+  "event_id": 5,
+  "first_real_post_status": 201,
+  "after_response_loss": [
+    {
+      "client_event_id": "9fb959d8-7707-44bd-8e46-e5791a0c800b",
+      "status": "queued",
+      "attempts": 1,
+      "reason": "connection_or_response_error"
+    }
+  ],
+  "retry_result": [
+    {
+      "client_event_id": "9fb959d8-7707-44bd-8e46-e5791a0c800b",
+      "status": "sent",
+      "http": 200,
+      "id": 5
+    }
+  ],
+  "stored_matching_rows": 1,
+  "conflict_status": 409,
+  "source_frame": 100,
+  "real_video": true,
+  "fault": "one real POST response discarded after server commit"
+}

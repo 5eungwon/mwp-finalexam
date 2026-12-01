@@ -1,0 +1,8 @@
+{
+  "event_id": 6,
+  "entry_logged_at": "2026-12-01T13:41:18.566627+09:00",
+  "http_201_logged_at": "2026-12-01T13:41:20.852164+09:00",
+  "entry_to_ack_seconds": 2.285537,
+  "source": "actual live terminal capture docs/evidence/edge-terminal.png and demo Edge segment",
+  "scope": "Detection event emission to upload acknowledgment, not end-to-end Android notification latency. Prerecorded 30fps input, single local run."
+}

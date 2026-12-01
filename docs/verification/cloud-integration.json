@@ -1,0 +1,66 @@
+{
+  "checked_at": "2026-12-01T14:09:13.454979+09:00",
+  "server": "https://asdfgh0986.pythonanywhere.com",
+  "checks": [
+    {
+      "name": "anonymous access",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "identity",
+      "passed": true
+    },
+    {
+      "name": "automatically posted video event",
+      "passed": true,
+      "id": 6,
+      "client_event_id": "a17ddde1-8caf-498f-8b79-9a08262ff938"
+    },
+    {
+      "name": "private image",
+      "passed": true,
+      "bytes": 392900,
+      "cache": "private, no-store"
+    },
+    {
+      "name": "combined filters",
+      "passed": true
+    },
+    {
+      "name": "empty filter",
+      "passed": true
+    },
+    {
+      "name": "invalid filter",
+      "passed": true,
+      "status": 400
+    },
+    {
+      "name": "review persisted",
+      "passed": true
+    },
+    {
+      "name": "unsafe fields rejected",
+      "passed": true,
+      "status": 400
+    },
+    {
+      "name": "idempotent real replay",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "no additional row after replay",
+      "passed": true,
+      "count_before": 5,
+      "count_after": 5
+    },
+    {
+      "name": "missing image",
+      "passed": true,
+      "status": 404
+    }
+  ],
+  "total": 12
+}

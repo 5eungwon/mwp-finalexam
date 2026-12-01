@@ -1,0 +1,22 @@
+{
+  "checked_at": "2026-12-01T14:02:22.998069+09:00",
+  "actual_legacy_execution": true,
+  "frames": 197,
+  "legacy_posts": 9,
+  "new_events_same_detections": 1,
+  "post_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "source": "assessment02 original ChangeDetection.add/_enqueue/flush/_post",
+  "adapter": "current official YOLOv5n OpenCV ONNX outputs; title prefix 5579 only",
+  "legacy_service": "unmodified assessment02 Django copy on 127.0.0.1:8001, isolated DB",
+  "student_personal_observation": false
+}

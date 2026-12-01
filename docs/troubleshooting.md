@@ -23,3 +23,10 @@
 - network_security_config의 includeSubdomains 명시.
 - Android 33+ 플랫폼 OnBackInvokedCallback 등록, 구버전에는 onBackPressed 유지.
 - 수정 후 assembleDebug/lintDebug 성공. 한국어 UI의 문자열 리소스 관련 경고는 최종 Lint 보고서에 남긴다.
+
+## 목록 캡처가 최신 사진 로딩 전에 실행됨
+
+- 실제 렌더 검수에서 최신 이벤트 카드 사진은 빈 배경이고 뒤의 다른 카드 사진만 먼저 도착한 캡처를 발견했다.
+- 원인: 계측 테스트의 hasPhoto가 어느 ImageView 하나만 표시돼도 성공해, 최신 카드의 네트워크 완료를 보장하지 않았다.
+- 수정: 화면의 첫 ImageView drawable을 확인하고 UI 렌더링 후 원본 framebuffer를 캡처한다. 목록·상세·필터의 최신 사진까지 이 기준으로 다시 검증한다.
+- 화면을 합성하거나 빈 부분에 사진을 덧붙이지 않고 실제 실행 캡처·Android 영상 구간을 다시 생성한다.
