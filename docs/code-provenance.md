@@ -16,3 +16,7 @@
 비교용 원본 `reference_code/assessment02`는 실행 제품과 분리해 보존했다. YOLOv5 공식 모델·원본은 upstream 라이선스를 따른다. 관련 공식 출처: https://github.com/ultralytics/yolov5/tree/v7.0
 
 새 기능 인정 여부는 최종 채점자의 판단이다. 문서의 새 기능 개수와 실제 새로 작성한 범위를 동일하게 유지한다.
+
+## 기존02 Django 실행 비교
+
+`reference_code/assessment02_service/`는 기존 과제02 PhotoBlogServer의 코드·템플릿·스타일만 복사한 무수정 원본이다. DB·사진·비밀 설정은 제외했다. 별도 작업 사본과 DB를 127.0.0.1:8001에서 실행해 문자열 검색·미확인 필터 UI를 직접 캡처했다. `scripts/run_legacy_baseline.py`는 공식 YOLOv5n ONNX 결과를 기존 ChangeDetection에 전달하고 제목5579만 추가한다. 같은197프레임에서 기존 원본 HTTP 자동등록9건, 신규시간조건1건을 실제 확인했다. 전환·outbox·서버 필터의 원본 코드는 바꾸지 않았다. 이 검증은 Codex 수행이며 학생 본인의 직접 관찰로 쓰지 않는다.
