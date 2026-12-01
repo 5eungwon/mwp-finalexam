@@ -115,6 +115,13 @@ class PostViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 
+    def perform_update(self, serializer):
+        previous = serializer.instance.image
+        storage, name = previous.storage, previous.name
+        instance = serializer.save()
+        if name and name != instance.image.name:
+            transaction.on_commit(lambda: storage.delete(name))
+
     @action(detail=True, methods=['get'], content_negotiation_class=PrivateImageNegotiation)
     def image(self, request, pk=None):
         return image_response(self.get_object())

@@ -28,3 +28,4 @@ evidence/private/
 .credentials/
 docs/coverage/
 *.apk
+~$*.pptx

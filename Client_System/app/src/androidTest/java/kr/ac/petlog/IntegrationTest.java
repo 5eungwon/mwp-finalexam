@@ -8,6 +8,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.ImageView;
+import android.widget.Spinner;
 import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -16,6 +17,7 @@ import java.nio.file.Files;
 /** Real device UI integration against the running server, never a mock screen. */
 @SuppressWarnings("deprecation")
 public class IntegrationTest extends ActivityInstrumentationTestCase2<MainActivity> {
+    private boolean demo;
     public IntegrationTest(){super(MainActivity.class);}
     private View find(View view, String text) {
         if(view instanceof TextView && ((TextView)view).getText().toString().contains(text))return view;
@@ -41,15 +43,22 @@ public class IntegrationTest extends ActivityInstrumentationTestCase2<MainActivi
             if(ready[0])break;Thread.sleep(200);
         }
         assertTrue("Authenticated photo must actually decode and display",ready[0]);
+        captureRaw(activity,name);
+    }
+    private void captureRaw(MainActivity activity,String name) throws Exception {
         getInstrumentation().waitForIdleSync();Bitmap bitmap=getInstrumentation().getUiAutomation().takeScreenshot();
         assertNotNull(bitmap);try(FileOutputStream stream=new FileOutputStream(new File(activity.getFilesDir(),name))){bitmap.compress(Bitmap.CompressFormat.PNG,100,stream);}bitmap.recycle();
+        if(demo)Thread.sleep(6000);
     }
+    private Spinner firstSpinner(View view){if(view instanceof Spinner)return (Spinner)view;
+        if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){Spinner s=firstSpinner(g.getChildAt(i));if(s!=null)return s;}}return null;}
     private boolean hasPhoto(View view){if(view instanceof ImageView && ((ImageView)view).getDrawable()!=null)return true;
         if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++)if(hasPhoto(g.getChildAt(i)))return true;}return false;}
     public void testRealEventListDetailReview() throws Exception {
         new TokenVault(getInstrumentation().getTargetContext()).clear();
         MainActivity activity=getActivity();
         JSONObject config=new JSONObject(new String(Files.readAllBytes(new File(activity.getFilesDir(),"integration-private.json").toPath()),java.nio.charset.StandardCharsets.UTF_8));
+        demo=config.optBoolean("demo",false);
         View logout=find(activity.getWindow().getDecorView(),"연결 설정 / 로그아웃");
         if(logout!=null)click(logout);
         waitText(activity,"연결하기");
@@ -59,6 +68,7 @@ public class IntegrationTest extends ActivityInstrumentationTestCase2<MainActivi
         });
         click(waitText(activity,"연결하기"));
         waitText(activity,"5579 dog / rest");
+        click(waitText(activity,"오늘"));waitText(activity,"5579 dog / rest");
         assertNotNull(waitText(activity,"petlog5579"));capture(activity,"android-list.png");
         View title=waitText(activity,"5579 dog / rest");click((View)title.getParent());
         waitText(activity,"신뢰도:");
@@ -68,5 +78,14 @@ public class IntegrationTest extends ActivityInstrumentationTestCase2<MainActivi
         View mark=waitText(activity,"확인 완료로 저장");click(mark);waitText(activity,"미확인으로 되돌리기");capture(activity,"android-reviewed.png");
         click(waitText(activity,"목록으로"));waitText(activity,"5579 dog / rest");assertNotNull(waitText(activity,"확인 완료"));
         capture(activity,"android-list-reviewed.png");
+        getInstrumentation().runOnMainSync(()->firstSpinner(activity.getWindow().getDecorView()).setSelection(2));
+        click(waitText(activity,"사진 찾기 / 새로고침"));waitText(activity,"개 기록");capture(activity,"android-filter-dog.png");
+        getInstrumentation().runOnMainSync(()->firstSpinner(activity.getWindow().getDecorView()).setSelection(1));
+        click(waitText(activity,"사진 찾기 / 새로고침"));waitText(activity,"이 조건에 맞는 사진이 없어요");captureRaw(activity,"android-filter-empty.png");
+        click(waitText(activity,"연결 설정 / 로그아웃"));waitText(activity,"연결하기");
+        getInstrumentation().runOnMainSync(()->{EditText[] fields=inputs(activity.getWindow().getDecorView());fields[0].setText(config.optString("server"));fields[1].setText("invalid-test-key");});
+        click(waitText(activity,"연결하기"));waitText(activity,"연결 실패");captureRaw(activity,"android-auth-error.png");
+        getInstrumentation().runOnMainSync(()->{EditText[] fields=inputs(activity.getWindow().getDecorView());fields[0].setText(config.optString("server"));fields[1].setText(config.optString("token"));});
+        click(waitText(activity,"연결하기"));waitText(activity,"5579 dog / rest");
     }
 }

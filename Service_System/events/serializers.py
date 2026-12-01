@@ -13,6 +13,7 @@ def validate_image(file):
         with Image.open(file) as img:
             if img.format not in ('JPEG', 'PNG') or img.width * img.height > 24_000_000:
                 raise serializers.ValidationError('JPEG/PNG, 2400만 화소 이하 사진만 지원합니다.')
+            file.name = 'capture.jpg' if img.format == 'JPEG' else 'capture.png'
             img.verify()
     except (OSError, Image.DecompressionBombError) as exc:
         raise serializers.ValidationError('유효한 사진 파일이 아닙니다.') from exc

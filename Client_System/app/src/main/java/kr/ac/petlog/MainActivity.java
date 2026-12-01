@@ -106,7 +106,9 @@ public class MainActivity extends Activity {
         selected=null;frame("우리 아이의 순간");status.setText(username+" · "+api.origin);
         LinearLayout toolbar=new LinearLayout(this);toolbar.addView(button(date.isEmpty()?"날짜 선택":date,()->{
             Calendar c=Calendar.getInstance();new DatePickerDialog(this,(v,y,m,d)->{date=String.format(Locale.ROOT,"%04d-%02d-%02d",y,m+1,d);page=1;listScreen();load();},c.get(Calendar.YEAR),c.get(Calendar.MONTH),c.get(Calendar.DAY_OF_MONTH)).show();
-        }),new LinearLayout.LayoutParams(0,-2,1));toolbar.addView(button("전체 날짜",()->{date="";page=1;listScreen();load();}));content.addView(toolbar);
+        }),new LinearLayout.LayoutParams(0,-2,1));
+        toolbar.addView(button("오늘",()->{date=java.time.LocalDate.now(ZoneId.of("Asia/Seoul")).toString();page=1;listScreen();load();}));
+        toolbar.addView(button("전체 날짜",()->{date="";page=1;listScreen();load();}));content.addView(toolbar);
         Spinner kinds=spinner(new String[]{"전체 동물","고양이","강아지"},new String[]{"","cat","dog"},kind);
         Spinner reviews=spinner(new String[]{"전체 상태","미확인","확인 완료"},new String[]{"","unread","reviewed"},review);
         LinearLayout filters=new LinearLayout(this);filters.addView(kinds,new LinearLayout.LayoutParams(0,dp(48),1));filters.addView(reviews,new LinearLayout.LayoutParams(0,dp(48),1));content.addView(filters);
@@ -145,7 +147,10 @@ public class MainActivity extends Activity {
                 opts.inSampleSize=1;while(Math.max(opts.outWidth,opts.outHeight)/opts.inSampleSize>1600)opts.inSampleSize*=2;
                 opts.inJustDecodeBounds=false;Bitmap bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.length,opts);
                 runOnUiThread(()->{if(!isDestroyed()&&generationId==generation&&api==target)image.setImageBitmap(bitmap);});
-            }catch(Exception ignored){runOnUiThread(()->{if(!isDestroyed()&&generationId==generation)image.setContentDescription("사진 로딩 실패. 새로고침으로 재시도하세요.");});}
+            }catch(Exception ignored){runOnUiThread(()->{if(!isDestroyed()&&generationId==generation){
+                image.setContentDescription("사진 로딩 실패. 새로고침으로 재시도하세요.");
+                status.setText(username+" · "+target.origin+"\n사진을 불러오지 못했습니다. 새로고침으로 재시도하세요.");
+            }});}
         });
     }
     private void renderRows(int id,Api target) {

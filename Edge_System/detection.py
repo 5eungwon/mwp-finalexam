@@ -16,7 +16,8 @@ class OccupancyDetector:
             raise ValueError('record classes must be cat/dog')
         if len(roi) != 4 or not all(math.isfinite(x) for x in roi) or not (0 <= roi[0] < roi[2] <= 1 and 0 <= roi[1] < roi[3] <= 1):
             raise ValueError('ROI must be normalized x1,y1,x2,y2 in [0,1]')
-        if not 0 <= confidence <= 1 or consecutive < 1 or absent_seconds <= 0:
+        if (not 0 <= confidence <= 1 or not isinstance(consecutive, int) or isinstance(consecutive, bool)
+                or consecutive < 1 or not math.isfinite(absent_seconds) or absent_seconds <= 0):
             raise ValueError('invalid detector thresholds')
         self.roi, self.confidence = roi, confidence
         self.consecutive, self.absent_seconds = consecutive, absent_seconds

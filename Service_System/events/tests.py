@@ -138,6 +138,24 @@ class EventAPITests(TestCase):
         obj = Event.objects.get(pk=event['id'])
         self.assertEqual(self.client.get('/private-unserved/' + obj.image.name).status_code, 404)
 
+    def test_content_type_follows_image_content(self):
+        upload = photo()
+        upload.name = 'wrong-extension.png'
+        event = self.create(image=upload)
+        response = self.client.get(event['image_url'], HTTP_ACCEPT='image/*')
+        self.assertEqual(response['Content-Type'], 'image/jpeg')
+        response.close()
+
+    def test_replacing_manual_photo_cleans_previous_file(self):
+        from .models import Post
+        response = self.client.post('/api/posts/', {'title': '5579 교체', 'image': photo()}, format='multipart')
+        obj = Post.objects.get(pk=response.data['id'])
+        storage, old_name = obj.image.storage, obj.image.name
+        with self.captureOnCommitCallbacks(execute=True):
+            updated = self.client.patch(f'/api/posts/{obj.pk}/', {'image': photo('blue')}, format='multipart')
+        self.assertEqual(updated.status_code, 200)
+        self.assertFalse(storage.exists(old_name))
+
     def test_web_token_login_gallery_and_review(self):
         event = self.create()
         self.client.credentials()

@@ -48,7 +48,8 @@ class OccupancyTests(unittest.TestCase):
         self.assertEqual(len(events), 2)
 
     def test_invalid_config_and_time(self):
-        for options in [{'roi':(0,0,2,1)}, {'classes':['person']}, {'consecutive':0}, {'absent_seconds':0}]:
+        for options in [{'roi':(0,0,2,1)}, {'classes':['person']}, {'consecutive':0},
+                        {'consecutive':1.5}, {'absent_seconds':0}, {'absent_seconds':float('nan')}]:
             with self.assertRaises(ValueError): OccupancyDetector(**options)
         d = OccupancyDetector()
         d.update([], 1)
