@@ -1,9 +1,11 @@
 import argparse
+import hashlib
 import json
 import os
 import re
 import time
 import uuid
+import requests
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from .detection import OccupancyDetector
@@ -25,8 +27,6 @@ def main():
     parser.add_argument('--realtime', action='store_true', help='pace prerecorded input by source clock')
     parser.add_argument('--flush-only', action='store_true')
     parser.add_argument('--retry-failed', action='store_true')
-    parser.add_argument('--device', default='cpu')
-    parser.add_argument('--yolo-repo')
     parser.add_argument('--weights')
     parser.add_argument('--max-frames', type=int, default=0)
     args = parser.parse_args()
@@ -40,7 +40,11 @@ def main():
     token = os.getenv('PETLOG_API_TOKEN', '').strip()
     if not token:
         parser.error('set PETLOG_API_TOKEN (never pass tokens in arguments)')
-    outbox = Outbox(args.outbox)
+    identity = requests.get(server + '/api/me/', headers={'Authorization': 'Token ' + token}, timeout=(5,15), allow_redirects=False)
+    identity.raise_for_status()
+    account = identity.json()['username']
+    destination = hashlib.sha256((server + '\0' + account).encode()).hexdigest()[:20]
+    outbox = Outbox(Path(args.outbox) / destination)
     for result in outbox.flush(server, token, retry_failed=args.retry_failed):
         emit('upload', **result)
     if args.flush_only:
@@ -48,7 +52,7 @@ def main():
         return
     import cv2
     from .yolo import YoloV5
-    model = YoloV5(args.yolo_repo, args.weights, args.device)
+    model = YoloV5(args.weights)
     webcam = args.source.isdecimal()
     source = int(args.source) if webcam else args.source
     capture = cv2.VideoCapture(source)

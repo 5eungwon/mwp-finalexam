@@ -62,7 +62,7 @@ class ReviewSerializer(serializers.ModelSerializer):
 
     def to_internal_value(self, data):
         if set(data) != {'review_status'}:
-            raise serializers.ValidationError('review_status만 수정할 수 있습니다.')
+            raise serializers.ValidationError({'non_field_errors': ['review_status만 수정할 수 있습니다.']})
         return super().to_internal_value(data)
 
 

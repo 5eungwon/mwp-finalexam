@@ -41,6 +41,9 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state); vault = new TokenVault(this);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+        }
         if (state != null) { date=state.getString("date",""); kind=state.getString("kind",""); review=state.getString("review",""); }
         String token = vault.token();
         if (!token.isEmpty()) {
@@ -113,7 +116,10 @@ public class MainActivity extends Activity {
         nav.addView(button("다음",()->{if(hasNext){page++;load();}}),new LinearLayout.LayoutParams(0,-2,1));content.addView(nav);
         content.addView(button("연결 설정 / 로그아웃",()->{api=null;vault.clear();date="";kind="";review="";loginScreen();}));
     }
-    private static String encode(String value) { return URLEncoder.encode(value,StandardCharsets.UTF_8); }
+    private static String encode(String value) {
+        try { return URLEncoder.encode(value,"UTF-8"); }
+        catch (java.io.UnsupportedEncodingException impossible) { throw new AssertionError(impossible); }
+    }
     private void load() {
         Api target=api;if(target==null)return;int id=++generation;
         String path="/api/events/?page="+page+"&date="+encode(date)+"&class_name="+encode(kind)+"&review_status="+encode(review);
@@ -164,6 +170,9 @@ public class MainActivity extends Activity {
             }catch(Exception e){runOnUiThread(()->{if(!isDestroyed()&&generation==id)status.setText(e.getMessage()+" 다시 눌러 재시도하세요.");});}});
         }));content.addView(button("사진 다시 불러오기",()->detailScreen(event)));
     }
-    @Override public void onBackPressed(){if(selected!=null){listScreen();load();}else super.onBackPressed();}
+    private void goBack(){if(selected!=null){listScreen();load();}else finish();}
+    // API 33+ uses the registered platform predictive-back callback above.
+    @android.annotation.SuppressLint("GestureBackNavigation")
+    @Override public void onBackPressed(){goBack();}
     @Override protected void onDestroy(){generation++;network.shutdownNow();images.shutdownNow();super.onDestroy();}
 }
