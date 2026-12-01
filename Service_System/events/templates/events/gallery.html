@@ -1,0 +1,11 @@
+{% extends 'events/base.html' %}{% block content %}
+<div class="eyebrow">PHOTO JOURNAL</div><div class="heading"><div><h1>우리 아이의 순간</h1><p>관심 구역에서 기록한 사진을 시간순으로 확인하세요.</p></div><div class="count"><strong>{{ unread }}</strong><span>미확인 기록</span></div></div>
+<form method="get" class="filters"><label>날짜<input name="date" type="date" value="{{ request.GET.date }}"></label>
+<label>종류<select name="class_name"><option value="">전체 동물</option value="cat" {% if request.GET.class_name == 'cat' %}selected{% endif %}>고양이</option><option value="dog" {% if request.GET.class_name == 'dog' %}selected{% endif %}>강아지</option></select></label>
+<label>확인 상태<select name="review_status"><option value="">전체 상태</option><option value="unread" {% if request.GET.review_status == 'unread' %}selected{% endif %}>미확인</option><option value="reviewed" {% if request.GET.review_status == 'reviewed' %}selected{% endif %}>확인 완료</option></select></label>
+<label>구역<input name="zone_id" value="{{ request.GET.zone_id }}" placeholder="전체 구역"></label><button class="primary">사진 찾기</button><a class="reset" href="/">초기화</a></form>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<div class="sectionhead"><h2>사진 기록 <span>{{ page.paginator.count }}</span></h2><span>최근 감지순</span></div>
+<div class="photos">{% for event in page %}<a class="photo" href="{% url 'detail' event.pk %}"><div class="image"><img loading="lazy" src="{% url 'web-image' event.pk %}" alt="{{ event.get_class_name_display }} 감지 사진"><span class="status {{ event.review_status }}">{{ event.get_review_status_display }}</span></div><div class="photoinfo"><small>{{ event.captured_at|date:'Y.m.d' }} · {{ event.zone_id }}</small><h3>{{ event.title }}</h3><span>{{ event.captured_at|date:'H:i:s' }} <span class="animal">{{ event.get_class_name_display }}</span></span></div></a>
+{% empty %}<div class="empty"><h2>아직 사진 기록이 없어요</h2><p>필터를 초기화하거나 Edge에서 감지를 시작해 주세요.</p><a href="/">전체 기록 보기</a></div>{% endfor %}</div>
+<nav class="pagination">{% if page.has_previous %}<a href="?{{ query }}&page={{ page.previous_page_number }}">이전</a>{% endif %}<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?{{ query }}&page={{ page.next_page_number }}">다음</a>{% endif %}</nav>{% endblock %}

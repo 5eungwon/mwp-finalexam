@@ -1,0 +1,6 @@
+{% load static %}<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}펫로그 · 반려동물의 순간{% endblock %}</title><link rel="stylesheet" href="{% static 'events/style.css' %}"></head>
+<body><header><a class="brand" href="/">petlog<span>펫로그</span></a><span class="subtitle">반려동물의 순간을 모아요</span>
+{% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}" class="account">{% csrf_token %}<span>{{ user.username }}</span><button class="quiet">로그아웃</button></form>{% endif %}</header>
+<main>{% block content %}{% endblock %}</main><footer><span>펫로그 · 2021105579 김승원</span><time>{{ now|date:'Y-m-d H:i:s T' }}</time></footer></body></html>
