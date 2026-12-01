@@ -5,7 +5,6 @@ import os
 import re
 import time
 import uuid
-import requests
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from .detection import OccupancyDetector
@@ -40,10 +39,9 @@ def main():
     token = os.getenv('PETLOG_API_TOKEN', '').strip()
     if not token:
         parser.error('set PETLOG_API_TOKEN (never pass tokens in arguments)')
-    identity = requests.get(server + '/api/me/', headers={'Authorization': 'Token ' + token}, timeout=(5,15), allow_redirects=False)
-    identity.raise_for_status()
-    account = identity.json()['username']
-    destination = hashlib.sha256((server + '\0' + account).encode()).hexdigest()[:20]
+    # A high-entropy token hash binds offline queues to a destination/account.
+    # Do not require a live server in order to capture and persist a new event.
+    destination = hashlib.sha256((server + '\0' + token).encode()).hexdigest()[:20]
     outbox = Outbox(Path(args.outbox) / destination)
     for result in outbox.flush(server, token, retry_failed=args.retry_failed):
         emit('upload', **result)

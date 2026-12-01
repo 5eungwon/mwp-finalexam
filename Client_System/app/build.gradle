@@ -2,12 +2,15 @@ plugins { id 'com.android.application' }
 android {
     namespace 'kr.ac.petlog'
     compileSdk 36
+    useLibrary 'android.test.runner'
+    useLibrary 'android.test.base'
     defaultConfig {
         applicationId 'kr.ac.petlog'
         minSdk 26
         targetSdk 36
         versionCode 1
         versionName '1.0'
+        testInstrumentationRunner 'android.test.InstrumentationTestRunner'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11

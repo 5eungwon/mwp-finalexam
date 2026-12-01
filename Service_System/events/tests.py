@@ -45,9 +45,10 @@ class EventAPITests(TestCase):
         event = self.create()
         self.assertEqual(event['review_status'], 'unread')
         self.assertNotIn('image', event)
-        result = self.client.get(event['image_url'])
+        result = self.client.get(event['image_url'], HTTP_ACCEPT='image/*')
         self.assertEqual(result.status_code, 200)
         self.assertEqual(result['Cache-Control'], 'private, no-store')
+        self.assertEqual(result['Content-Type'], 'image/jpeg')
         result.close()
 
     def test_requires_token(self):
@@ -125,6 +126,10 @@ class EventAPITests(TestCase):
     def test_legacy_posts_alias_and_private_image(self):
         response = self.client.post('/api_root/Post/', {'title': '5579 수동 사진', 'text': 'hello', 'image': photo()}, format='multipart')
         self.assertEqual(response.status_code, 201)
+        legacy = self.client.get('/api_root/Post/')
+        self.assertIsInstance(legacy.data, list)
+        self.assertEqual(legacy.data[0]['author'], self.user.pk)
+        self.assertIn('created_date', legacy.data[0])
         self.assertEqual(self.client.get('/api/posts/').data['count'], 1)
         self.assertEqual(self.client.get(response.data['image_url']).status_code, 200)
 

@@ -1,0 +1,18 @@
+[run]
+branch = True
+source = Service_System/events, Edge_System
+omit =
+    */tests.py
+    */tests/*
+    */migrations/*
+    */management/*
+    Edge_System/yolo.py
+    Edge_System/run.py
+    Edge_System/download_model.py
+    Edge_System/coco.py
+
+[report]
+show_missing = True
+
+[html]
+directory = docs/coverage

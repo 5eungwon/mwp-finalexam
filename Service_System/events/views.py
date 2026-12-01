@@ -15,7 +15,8 @@ from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from .models import Event, Post
-from .serializers import EventSerializer, PostSerializer, ReviewSerializer
+from .negotiation import PrivateImageNegotiation
+from .serializers import EventSerializer, PostSerializer, ReviewSerializer, LecturePostSerializer
 
 
 def filtered_events(queryset, params):
@@ -68,10 +69,13 @@ class EventViewSet(viewsets.ModelViewSet):
         existing = Event.objects.filter(owner=request.user, client_event_id=data['client_event_id']).first()
         if existing:
             return self.replay(existing, data)
+        instance = Event(owner=request.user, **data)
         try:
             with transaction.atomic():
-                instance = serializer.save(owner=request.user)
+                instance.save()
         except IntegrityError:
+            if instance.image and instance.image._committed:
+                instance.image.storage.delete(instance.image.name)
             # Another request can win the owner+UUID unique constraint.
             existing = Event.objects.get(owner=request.user, client_event_id=data['client_event_id'])
             return self.replay(existing, data)
@@ -97,7 +101,7 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer.save()
         return Response(EventSerializer(instance, context=self.get_serializer_context()).data)
 
-    @action(detail=True, methods=['get'])
+    @action(detail=True, methods=['get'], content_negotiation_class=PrivateImageNegotiation)
     def image(self, request, pk=None):
         return image_response(self.get_object())
 
@@ -111,9 +115,14 @@ class PostViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 
-    @action(detail=True, methods=['get'])
+    @action(detail=True, methods=['get'], content_negotiation_class=PrivateImageNegotiation)
     def image(self, request, pk=None):
         return image_response(self.get_object())
+
+
+class LecturePostViewSet(PostViewSet):
+    pagination_class = None
+    serializer_class = LecturePostSerializer
 
 
 def web_login(request):

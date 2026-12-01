@@ -1,5 +1,12 @@
 # 실제 개발 중 문제 해결 기록
 
+## Android에서 사진이 빈 화면으로 표시됨 (실제 연동에서 발견)
+
+- 증상: 목록 텍스트·확인 상태 저장은 성공하지만 사진이 비어 보임. `docs/evidence/android-image-before-fix.png`는 당시 실제 에뮬레이터 캡처.
+- 원인: Android가 `Accept: image/*`를 전송하는데 DRF 기본 JSON 렌더러 협상이 FileResponse 실행 전에 HTTP 406을 반환. 실제 Django 요청 로그로 발견.
+- 수정: `events/negotiation.py`의 PrivateImageNegotiation을 이미지 action에만 적용. 사진은 FileResponse의 image/jpeg 또는 image/png로 응답하고 인증 오류는 JSON으로 반환.
+- 검증 강화: Django 이미지 테스트에 image/* 헤더를 추가하고, Android 계측 테스트는 ImageView drawable을 확인한 뒤 실제 기기 화면을 캡처.
+
 ## 잘못된 PATCH 요청이 500 오류를 발생
 
 - 재현: `test_patch_restricts_fields`에서 `{"title":"tampered"}` 전송.

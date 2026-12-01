@@ -77,3 +77,20 @@ class PostSerializer(serializers.ModelSerializer):
 
     def get_image_url(self, obj):
         return f'/api/posts/{obj.pk}/image/'
+
+
+class LecturePostSerializer(PostSerializer):
+    """Preserve assessment01 array/field names, with authenticated images."""
+    author = serializers.IntegerField(source='owner_id', read_only=True)
+    author_name = serializers.CharField(source='owner.username', read_only=True)
+    created_date = serializers.DateTimeField(source='created_at', read_only=True)
+    published_date = serializers.DateTimeField(source='created_at', read_only=True)
+    image = serializers.ImageField(validators=[validate_image])
+
+    class Meta(PostSerializer.Meta):
+        fields = ['id','author','author_name','title','text','created_date','published_date','image','image_url']
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['image'] = self.get_image_url(instance)
+        return data
