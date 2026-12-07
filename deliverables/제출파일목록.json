@@ -1,8 +1,8 @@
 {
   "zip": "펫로그_제출물.zip",
   "files": 169,
-  "bytes": 23148475,
-  "sha256": "33ca989a00dfaf6de7271bd60c0ccfecccc00391397a693433eb8ea12304bf3a",
+  "bytes": 23149304,
+  "sha256": "1afad5c6c9db32b10bd307c0e7e824e22e6e06f3f063b5967e1e888a782d7568",
   "excluded": [
     "credentials",
     "database",

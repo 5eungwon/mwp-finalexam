@@ -1,7 +1,7 @@
 {
   "checked_at": "2026-12-07",
   "repository": "https://github.com/5eungwon/mwp-finalexam",
-  "status": "prepared",
+  "status": "published_verified",
   "authorization": "User explicitly approved all project deliverables for public publication on 2026-12-07.",
   "scope": [
     "source",
@@ -20,5 +20,58 @@
     "temporary_files",
     "model_weights"
   ],
-  "publication_security_record": "docs/verification/publication-security.json"
+  "publication_security_record": "docs/verification/publication-security.json",
+  "public_repository_verified": true,
+  "initial_publication_commit": "91d09af51a9e655b447dce3ff7980146da2c216e",
+  "verified_remote_file_count": 173,
+  "remote_artifact_hashes_match_local": true,
+  "initial_publication_verification": [
+    {
+      "path": "README.md",
+      "sha": "7f881402ebc1a6eb4b51ae47711e4cfe9c042656",
+      "size": 10372
+    },
+    {
+      "path": "FinalTerm 보고서.pptx",
+      "sha": "5d9546ef3814c143916a6976f622ade1f381a290",
+      "size": 9603321
+    },
+    {
+      "path": "deliverables/김승원_FinalTerm_보고서_최종.pptx",
+      "sha": "5d9546ef3814c143916a6976f622ade1f381a290",
+      "size": 9603321
+    },
+    {
+      "path": "deliverables/demo.mp4",
+      "sha": "1f61ced78735271cd60747a74abc07c4c3510a83",
+      "size": 1570196
+    },
+    {
+      "path": "deliverables/input.mp4",
+      "sha": "aab9077a6ff9f82b1b8990a1825929cb677c249c",
+      "size": 2656714
+    },
+    {
+      "path": "deliverables/PetLog-debug.apk",
+      "sha": "4cbb6e44971647f4649c14a161d9fa2f80db026d",
+      "size": 41846
+    },
+    {
+      "path": "deliverables/펫로그_제출물.zip",
+      "sha": "e7a4fdf5d79f8a9d8f1466efded025d0ae9e8e27",
+      "size": 23148475
+    },
+    {
+      "path": "deliverables/source-history.bundle",
+      "sha": "6bbfcc8b36d3c7f7a67ca6b0f063ce4ce0906e8f",
+      "size": 271899
+    },
+    {
+      "path": "docs/evidence/student-legacy-run.png",
+      "sha": "fb26b63952dd31ef7afe08759146d8c0833a4d4d",
+      "size": 891683
+    }
+  ],
+  "development_history_bundle_snapshot": "6f3397a608d6f69a359bb5ef874a09cc05c3b569",
+  "note": "Initial public artifact commit verified through GitHub API. Later checklist and submission-ZIP documentation updates follow on main. The bundle preserves the pre-artifact development history and avoids recursively bundling published archives."
 }
