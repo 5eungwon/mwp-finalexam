@@ -8,6 +8,7 @@ import copy
 import json
 import re
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 import xml.etree.ElementTree as E
@@ -432,5 +433,7 @@ with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as result:
         if name=='[Content_Types].xml' or name.endswith('.rels'):
             data=data.replace(b'xmlns:ns0=',b'xmlns=').replace(b'<ns0:',b'<').replace(b'</ns0:',b'</')
         result.writestr(name,data)
+if (ROOT/'docs/verification/student-observation.json').exists():
+    subprocess.run([sys.executable,str(ROOT/'scripts/update_student_report.py')],check=True)
 print(output)
 print('Slides:',len(order),'native tables and source master retained')

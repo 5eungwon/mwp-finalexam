@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-01T14:55:14.007830+09:00",
-  "report_sha256": "4dc90ba61d844a2445e99f80a85c917ee79ce4f039734cadf8cd10385a2c5e7f",
+  "checked_at": "2026-12-07T19:39:39.469811+09:00",
+  "report_sha256": "29bdbd75a1a43a438af8b50f87f16f12a1bb5202d1f96849bb080efb42cba7b6",
   "checks": {
     "slides": 36,
     "rules_page_unchanged": true,
@@ -14,13 +14,13 @@
     "no_unfilled_placeholder": true,
     "no_credential_values_in_pptx": true,
     "actual_demo_seconds": 119.125,
-    "git_commits": 12,
+    "git_commits": 13,
     "required_folders": true,
     "final_renderer": "Microsoft PowerPoint for Mac native save; prior 36-page LibreOffice visual review",
     "powerpoint_final_video_playback_verified": true
   },
   "user_checks": [
-    "student direct observation and oral explanation",
+    "ch08 comparison scope review and oral explanation",
     "grading end date/service renewal",
     "private access key handoff to grader",
     "public GitHub publication scope",

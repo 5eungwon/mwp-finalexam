@@ -1,18 +1,26 @@
 {
-  "checked_at": "2026-12-01",
-  "report_sha256": "4dc90ba61d844a2445e99f80a85c917ee79ce4f039734cadf8cd10385a2c5e7f",
+  "checked_at": "2026-12-07",
+  "report_sha256": "29bdbd75a1a43a438af8b50f87f16f12a1bb5202d1f96849bb080efb42cba7b6",
   "app": "Microsoft PowerPoint for Mac",
   "open_without_repair_warning": true,
   "normal_view_video_time_advanced": true,
   "slideshow_space_trigger_played_actual_edge_frames": true,
   "embedded_video_identical_to_demo": true,
-  "nonempty_slide_paragraphs_preserved_exactly": true,
   "used_capture_bytes_preserved": true,
   "condition_matrix_all_14_rows_visible": true,
   "native_saved": true,
-  "reproduction_note": "Native PowerPoint save followed by spacing-only OOXML edits on slides 4 and 11, reopened and visually verified in PowerPoint without repair. Video slide, timing and media are byte-identical to the PowerPoint playback-verified native save.",
+  "reproduction_note": "Dec7 student evidence added only on slides7,13,23,25. Final copy opened without repair warning and all four changed slides visually reviewed in PowerPoint. Video slide, timing, relationship and MP4 remain byte-identical to the Dec1 native playback-verified report.",
   "final_layout_corrections_verified_in_powerpoint": [
     "Requirement body above footer",
     "Android caption below screenshot"
+  ],
+  "previous_report_sha256": "4dc90ba61d844a2445e99f80a85c917ee79ce4f039734cadf8cd10385a2c5e7f",
+  "unmodified_slide_parts_preserved_exactly": true,
+  "student_capture_bytes_preserved": true,
+  "student_evidence_slides_visually_verified": [
+    7,
+    13,
+    23,
+    25
   ]
 }

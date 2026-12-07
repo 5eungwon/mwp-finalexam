@@ -35,6 +35,6 @@ checks['required_folders']=all((ROOT/n).is_dir() for n in ['Edge_System','Servic
 checks['final_renderer']='Microsoft PowerPoint for Mac native save; prior 36-page LibreOffice visual review'
 native=json.loads((ROOT/'docs/verification/powerpoint-native.json').read_text())
 checks['powerpoint_final_video_playback_verified']=native['report_sha256']==hashlib.sha256(report.read_bytes()).hexdigest() and native['slideshow_space_trigger_played_actual_edge_frames']
-result={'checked_at':datetime.now().astimezone().isoformat(),'report_sha256':hashlib.sha256(report.read_bytes()).hexdigest(),'checks':checks,'user_checks':['student direct observation and oral explanation','grading end date/service renewal','private access key handoff to grader','public GitHub publication scope','LMS upload']}
+result={'checked_at':datetime.now().astimezone().isoformat(),'report_sha256':hashlib.sha256(report.read_bytes()).hexdigest(),'checks':checks,'user_checks':['ch08 comparison scope review and oral explanation','grading end date/service renewal','private access key handoff to grader','public GitHub publication scope','LMS upload']}
 (ROOT/'docs/verification/report-structure.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));print(json.dumps(result,ensure_ascii=False,indent=2))
 assert all(value for value in checks.values() if isinstance(value,bool))

@@ -1,0 +1,31 @@
+{
+  "execution_time": "2026-12-07T19:30:45.904509+09:00",
+  "student_personal_execution_confirmed": true,
+  "confirmation_basis": "User provided screenshot showing direct terminal execution, account, path, time, 197 frames, 9 legacy posts IDs10–18 and 1 new-condition event. On-disk generated result matches screenshot.",
+  "source": "Existing assessment02 ChangeDetection and Django copy; YOLOv5n ONNX output adapter and title5579 prefix",
+  "ch08_source_equivalence_confirmed": false,
+  "ch08_source_equivalence_user_reply": "잘 모르겠어요",
+  "screenshot": "docs/evidence/student-legacy-run.png",
+  "screenshot_sha256": "789fa5cf0d1828f9c042a3feb425bd0a49427b4d50f50ff38c36a1827e6deb2b",
+  "frames": 197,
+  "legacy_posts": 9,
+  "new_events_same_detections": 1,
+  "legacy_post_ids": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "raw_flag_explanation": "student_personal_observation:false in the screenshot was hardcoded in the runner. It is not an automatic determination of who executed the command. Raw execution JSON and screenshot are preserved unchanged.",
+  "student_code_review_or_modification_confirmed": false,
+  "ch08_lecture_reference_found": "/Users/gimseung-won/Downloads/ch08. Django와 YOLO를 이용한 침입자 감시 시스템_v1.8.pdf",
+  "ch08_lecture_sha256": "8d1cad72ca2877067121a4acecab39859e6e840f925aca54dfde1efdab9c5fef",
+  "ch08_core_transition_rule_matches": true,
+  "ch08_reference_evidence": "Lecture p9: previous0/current1 triggers send; p13: assessment02 explicitly references Ch08. Existing02 add() retains this transition while adding ROI/monitored classes/durable outbox.",
+  "ch08_scope_note": "Lecture-based core rule verified, not byte-for-byte identity or execution of the unmodified lecture program. Measurement is explicitly an existing-assessment02 comparison with an ONNX adapter."
+}

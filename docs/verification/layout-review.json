@@ -3,6 +3,6 @@
   "renderer": "LibreOffice 26.8.3 with Microsoft Malgun Gothic; Microsoft PowerPoint native playback and matrix review",
   "korean_text_present_on_all_pages": true,
   "text_outside_page": [],
-  "source_report_sha256": "4dc90ba61d844a2445e99f80a85c917ee79ce4f039734cadf8cd10385a2c5e7f",
-  "visual_review": "All 36 native-save slides reviewed. Final spacing-only corrections on slides 4 and 11 additionally reopened and visually verified in PowerPoint. No repair warning. Video slide/timing/media byte-identical to playback-verified native save."
+  "source_report_sha256": "29bdbd75a1a43a438af8b50f87f16f12a1bb5202d1f96849bb080efb42cba7b6",
+  "visual_review": "Prior full36-page render review retained; Dec7 changed slides7,13,23,25 visually verified in Microsoft PowerPoint without repair warning. Raw student capture embedded unchanged. All other slide parts and video byte-identical to previous verified report."
 }

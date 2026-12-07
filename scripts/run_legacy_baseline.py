@@ -23,6 +23,6 @@ with tempfile.TemporaryDirectory() as temp:
         found=model.detect(frame);present=[int(any(d.class_name==name and d.confidence>=.5 for d in found)) for name in model.names]
         ids.extend(old.add(model.names,present,temp,frame,'rest'));after+=len(new.update(found,frame_no/fps));frame_no+=1
 cap.release()
-report={'checked_at':datetime.now().astimezone().isoformat(),'actual_legacy_execution':True,'frames':frame_no,'legacy_posts':len(ids),'new_events_same_detections':after,'post_ids':[r['post_id'] for r in ids],'source':'assessment02 original ChangeDetection.add/_enqueue/flush/_post','adapter':'current official YOLOv5n OpenCV ONNX outputs; title prefix 5579 only','legacy_service':'unmodified assessment02 Django copy on 127.0.0.1:8001, isolated DB','student_personal_observation':False}
+report={'checked_at':datetime.now().astimezone().isoformat(),'actual_legacy_execution':True,'frames':frame_no,'legacy_posts':len(ids),'new_events_same_detections':after,'post_ids':[r['post_id'] for r in ids],'source':'assessment02 original ChangeDetection.add/_enqueue/flush/_post','adapter':'current official YOLOv5n OpenCV ONNX outputs; title prefix 5579 only','legacy_service':'unmodified assessment02 Django copy on 127.0.0.1:8001, isolated DB','execution_actor':'not_collected_by_script'}
 (ROOT/'docs/verification/legacy-baseline.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
 assert len(ids)==9 and after==1
