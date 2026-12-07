@@ -2,7 +2,7 @@
 import hashlib,json,os,subprocess,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];out=ROOT/'deliverables';out.mkdir(exist_ok=True)
-allowed=['Edge_System','Service_System','Client_System','reference_code','scripts','docs']
+allowed=['Edge_System','Service_System','Client_System','reference_code','scripts','docs','deploy']
 prune={'__pycache__','build','.gradle','.venv','.git','private_media','media','staticfiles','outbox','models','coverage'}
 files=[]
 for directory in allowed:

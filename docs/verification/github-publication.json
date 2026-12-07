@@ -1,0 +1,24 @@
+{
+  "checked_at": "2026-12-07",
+  "repository": "https://github.com/5eungwon/mwp-finalexam",
+  "status": "prepared",
+  "authorization": "User explicitly approved all project deliverables for public publication on 2026-12-07.",
+  "scope": [
+    "source",
+    "final_report",
+    "actual_input_video",
+    "demo_video",
+    "execution_captures",
+    "android_apk",
+    "submission_zip",
+    "development_history_bundle"
+  ],
+  "excluded": [
+    "credentials",
+    "runtime_database",
+    "private_media_directory",
+    "temporary_files",
+    "model_weights"
+  ],
+  "publication_security_record": "docs/verification/publication-security.json"
+}

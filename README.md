@@ -4,6 +4,19 @@
 
 실제 완료 상태와 제출 전 남은 증빙은 [제출 점검표](docs/submission-checklist.md)를 기준으로 확인하세요. 계획서·보고서 양식의 요구를 [요구사항 점검](docs/requirements-audit.md)에 정리했습니다.
 
+## 공개 제출 파일
+
+2026-12-07 사용자의 전체 공개 승인에 따라 소스·보고서·실제 촬영 영상·실행 캡처·APK를 함께 제공합니다.
+
+- [최종 보고서](<FinalTerm 보고서.pptx>)
+- [전체 제출 ZIP](deliverables/펫로그_제출물.zip)
+- [119초 실제 실행 데모](deliverables/demo.mp4)
+- [직접 촬영한 입력 영상](deliverables/input.mp4)
+- [Android 설치 APK](deliverables/PetLog-debug.apk)
+- [개발 이력 Git 번들](deliverables/source-history.bundle)
+
+Git 번들은 공개 산출물을 추가하기 전 개발 이력의 스냅샷입니다. 이후 공개·제출 문서 갱신 이력은 이 저장소에서 확인할 수 있습니다. 비밀번호·보안키·DB·실행 중 저장되는 비공개 사진은 포함하지 않습니다. 모델 가중치는 README의 다운로드 명령으로 설치합니다.
+
 ```text
 ROOT/
 ├── Edge_System/       # YOLOv5n ONNX, COCO 80클래스, 점유 상태, HTTP outbox
@@ -125,7 +138,7 @@ PythonAnywhere 배포 도구는 명시적으로 허용된 `.build/private/python
 
 ## 실제 제출 파일과 재현
 
-`deliverables/펫로그_제출물.zip`에 소스·보고서·119초 데모·APK·제공 입력 영상을 묶습니다. 비공개 접속 정보와 DB는 제외합니다. `deliverables/input.mp4`는 제공된197프레임 입력으로, 공개 Git에는 포함하지 않습니다. 모델을 받은 뒤 `--source deliverables/input.mp4`로 같은 검증을 재현할 수 있습니다. 조회용 키는 로컬 `.build/private/조회용접속.txt`에서 확인해 별도로 전달합니다.
+`deliverables/펫로그_제출물.zip`에 소스·보고서·119초 데모·APK·제공 입력 영상을 묶습니다. 비공개 접속 정보와 DB는 제외합니다. `deliverables/input.mp4`는 제공된197프레임 입력이며 사용자의 승인으로 공개 Git에도 포함합니다. 모델을 받은 뒤 `--source deliverables/input.mp4`로 같은 검증을 재현할 수 있습니다. 조회용 키는 로컬 `.build/private/조회용접속.txt`에서 확인해 별도로 전달합니다.
 
 기존02 실행 비교는 제품 코드와 별도입니다. 필요할 때만 다음 명령을 실행합니다.
 

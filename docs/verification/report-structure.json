@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-07T19:39:39.469811+09:00",
+  "checked_at": "2026-12-07T19:44:06.353330+09:00",
   "report_sha256": "29bdbd75a1a43a438af8b50f87f16f12a1bb5202d1f96849bb080efb42cba7b6",
   "checks": {
     "slides": 36,
@@ -23,7 +23,6 @@
     "ch08 comparison scope review and oral explanation",
     "grading end date/service renewal",
     "private access key handoff to grader",
-    "public GitHub publication scope",
     "LMS upload"
   ]
 }

@@ -14,6 +14,7 @@ outbox/
 *.mp4
 *.mov
 !deliverables/demo.mp4
+!deliverables/input.mp4
 .coverage
 htmlcov/
 .gradle/
@@ -28,9 +29,12 @@ evidence/private/
 .credentials/
 docs/coverage/
 *.apk
+!deliverables/PetLog-debug.apk
 ~$*.pptx
 
 .local_secret_key
 reference_code/**/media/
 deliverables/*.zip
 deliverables/*.bundle
+!deliverables/펫로그_제출물.zip
+!deliverables/source-history.bundle

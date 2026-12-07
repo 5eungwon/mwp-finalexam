@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-12-07",
+  "candidate_files": 171,
+  "main_history_blobs": 187,
+  "inspected_entries_including_archives": 1003,
+  "archives_inspected": 9,
+  "known_credentials_checked": 2,
+  "credential_values_found": 0,
+  "private_runtime_files_in_candidates": false,
+  "issues": [],
+  "checked_main_commit": "f6d5d2088f7d13df41246cfc1dd1d45de6c1001d",
+  "scope": "Full public submission candidates and existing main history, including nested ZIP/PPTX/APK archives."
+}
